@@ -181,27 +181,29 @@ export function getPlantStageFromGrowth(g: number): PlantStageInfo {
   return PLANT_STAGES[4];
 }
 
-/** Menghasilkan informasi pop-up spesifik sesuai jenis tumbuhan & bagian yang diklik */
+/** Menghasilkan informasi pop-up terstruktur sesuai jenis tumbuhan & bagian yang diklik */
 export function getSpeciesPartPopup(
   species: PlantSpeciesId,
   part: PlantPartId,
-): { title: string; subtitle: string; description: string } {
+): { eyebrow: string; title: string; subtitle: string; description: string } {
   const sp = getPlantSpeciesById(species);
   const base = PLANT_PARTS[part];
 
   if (species === 'tomato') {
     if (part === 'flower') {
       return {
+        eyebrow: sp.name,
         title: 'Buah & Bunga Tomat',
-        subtitle: `${sp.name} • Perkembangbiakan`,
+        subtitle: 'Alat Perkembangbiakan',
         description:
           'Bunga kuning tomat berkembang menjadi buah kecil berwarna hijau lalu matang menjadi merah cerah yang menyimpan banyak biji baru.',
       };
     }
     if (part === 'leaf') {
       return {
+        eyebrow: sp.name,
         title: 'Daun Majemuk Tomat',
-        subtitle: `${sp.name} • Fotosintesis`,
+        subtitle: 'Dapur Fotosintesis',
         description:
           'Daun hijau majemuk membuat makanan sendiri dengan bantuan cahaya matahari sehingga tanaman tomat bisa cepat berbunga dan berbuah.',
       };
@@ -211,24 +213,27 @@ export function getSpeciesPartPopup(
   if (species === 'papaya') {
     if (part === 'flower') {
       return {
+        eyebrow: sp.name,
         title: 'Buah Pepaya Matang',
-        subtitle: `${sp.name} • Menyimpan Biji Hitam`,
+        subtitle: 'Menyimpan Biji Hitam',
         description:
           'Buah pepaya membesar lalu matang berwarna kuning-oranye. Di dalamnya terdapat banyak biji hitam yang bisa ditanam kembali.',
       };
     }
     if (part === 'leaf') {
       return {
+        eyebrow: sp.name,
         title: 'Daun Lebar Menjari',
-        subtitle: `${sp.name} • Ciri Khas Pepaya`,
+        subtitle: 'Ciri Khas Pepaya',
         description:
           'Pohon pepaya memiliki daun lebar menjari bertangkai panjang yang efektif menangkap cahaya matahari untuk fotosintesis.',
       };
     }
     if (part === 'stem') {
       return {
+        eyebrow: sp.name,
         title: 'Batang Beruas Pepaya',
-        subtitle: `${sp.name} • Penopang Mahkota`,
+        subtitle: 'Penopang Mahkota',
         description:
           'Batang pepaya tumbuh tinggi tegak dengan pola ruas bekas tangkai daun untuk menopang mahkota daun dan buah pepaya.',
       };
@@ -236,8 +241,9 @@ export function getSpeciesPartPopup(
   }
 
   return {
+    eyebrow: sp.name,
     title: base.title,
-    subtitle: `${sp.name} • ${base.subtitle}`,
+    subtitle: base.subtitle,
     description: base.description,
   };
 }

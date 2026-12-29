@@ -12,12 +12,18 @@ import { makeEmerge, motionFor, resetEmerge } from './motion';
 const EMERGE_DURATION_SEC = 2.8;
 const STAGE_AUTO_DURATION_SEC = 4.2;
 
+function cleanStageLabel(label: string): string {
+  return label.replace(/^\d+\.\s*/, '').trim();
+}
+
 interface ResolvedAnchor {
   key: string;
   localPos: THREE.Vector3;
+  eyebrow: string;
   title: string;
   subtitle: string;
   description: string;
+  fact?: string;
 }
 
 const ANCHOR_DICTIONARY: {
@@ -98,12 +104,14 @@ function extractAttachedAnchors(
   const results: ResolvedAnchor[] = [];
   const usedTitles = new Set<string>();
 
+  const stageClean = cleanStageLabel(stage.label);
+
   for (const [rawKey, vec] of entries) {
     if (!vec || !Number.isFinite(vec.x) || !Number.isFinite(vec.y) || !Number.isFinite(vec.z)) {
       continue;
     }
     const dict = ANCHOR_DICTIONARY.find((d) => d.pattern.test(rawKey));
-    const title = dict ? dict.title : `${animal.name} (${stage.label})`;
+    const title = dict ? dict.title : animal.name;
     if (usedTitles.has(title)) continue;
 
     // Pastikan jarak antar titik di ruang model cukup lega supaya tidak menumpuk
@@ -114,9 +122,11 @@ function extractAttachedAnchors(
     results.push({
       key: rawKey,
       localPos: vec.clone(),
+      eyebrow: dict ? animal.name : `Tahap ${stageClean}`,
       title,
-      subtitle: dict ? `${animal.name} • ${dict.subtitle}` : `${animal.metamorphosisType}`,
-      description: dict ? dict.desc : `${stage.summary} ${stage.funFact}`,
+      subtitle: dict ? dict.subtitle : animal.metamorphosisType,
+      description: dict ? dict.desc : stage.summary,
+      fact: dict ? undefined : stage.funFact,
     });
     if (results.length >= maxCount) break;
   }
@@ -130,9 +140,11 @@ function extractAttachedAnchors(
     results.push({
       key: 'center-fallback',
       localPos: new THREE.Vector3(center.x, box.max.y * 0.85, center.z),
-      title: spot ? spot.label : `${animal.name} (${stage.label})`,
-      subtitle: spot ? spot.subtitle : animal.metamorphosisType,
-      description: spot ? spot.description : `${stage.summary} ${stage.funFact}`,
+      eyebrow: `${animal.name} · ${stageClean}`,
+      title: spot ? spot.label : animal.name,
+      subtitle: animal.metamorphosisType,
+      description: spot ? spot.description : stage.summary,
+      fact: spot ? undefined : stage.funFact,
     });
   }
 
@@ -584,9 +596,12 @@ function AnimalSpecimen({
     playSoftClick(isMuted);
     setSelectedPopup({
       id: `${animal.id}-${stage.id}`,
-      title: `${animal.name} (${stage.label})`,
-      subtitle: `${animal.metamorphosisType} • ${animal.scientificName}`,
-      description: `${stage.summary} Fakta seru: ${stage.funFact}`,
+      eyebrow: `Tahap ${cleanStageLabel(stage.label)}`,
+      title: animal.name,
+      subtitle: animal.metamorphosisType,
+      description: stage.summary,
+      fact: stage.funFact,
+      tone: 'animal',
       worldPos: [event.point.x, Math.min(event.point.y + 0.42, 2.2), event.point.z],
     });
   };
@@ -638,9 +653,12 @@ function AnimalSpecimen({
                           }
                           setSelectedPopup({
                             id: `${animal.id}-${stage.id}-${anchor.key}`,
+                            eyebrow: anchor.eyebrow,
                             title: anchor.title,
                             subtitle: anchor.subtitle,
                             description: anchor.description,
+                            fact: anchor.fact,
+                            tone: 'animal',
                             worldPos: [world.x, Math.min(world.y + 0.35, 2.3), world.z],
                           });
                         }}

@@ -680,20 +680,20 @@ select:focus-visible {
   font-weight: 700;
 }
 
-/* Pop-up Klik Objek 3D (Ringkas, Rapi & Nyaman Dibaca) */
+/* Pop-up Klik Objek 3D (Tertata, Konsisten & Nyaman Dibaca) */
 .object-popup-card {
-  width: 268px;
+  width: 280px;
   max-width: calc(100vw - 28px);
   padding: 14px 16px 15px;
   border-radius: 18px;
   color: var(--ink-primary);
-  --glass-plate-alpha: 0.80;
+  --glass-plate-alpha: 0.82;
 }
 
 [data-scene-tone="night"] .object-popup-card,
 [data-scene-tone="night"] .popup-mobile-sheet,
 [data-scene-tone="night"] .side-drawer {
-  --glass-plate-alpha: 0.80;
+  --glass-plate-alpha: 0.82;
 }
 
 .side-drawer {
@@ -705,16 +705,34 @@ select:focus-visible {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.object-popup-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.object-popup-eyebrow {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  opacity: 0.78;
+  line-height: 1.25;
 }
 
 .object-popup-card h3 {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: 0.98rem;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
   font-weight: 800;
   color: var(--ink-primary);
+  text-wrap: balance;
 }
 
 .popup-close-btn {
@@ -740,15 +758,21 @@ select:focus-visible {
 }
 
 .object-popup-sub {
-  display: inline-block;
-  padding: 4px 9px;
-  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--color-primary-soft);
   font-size: 0.73rem;
   font-weight: 700;
   color: var(--color-primary);
   margin-bottom: 10px;
-  line-height: 1.35;
+  line-height: 1.3;
+}
+
+.is-animal-popup .object-popup-sub {
+  background: var(--color-accent-soft);
+  color: #c2410c;
 }
 
 [data-scene-tone="night"] .object-popup-sub {
@@ -756,15 +780,40 @@ select:focus-visible {
   color: #86efac;
 }
 
-.object-popup-card p {
+[data-scene-tone="night"] .is-animal-popup .object-popup-sub {
+  background: rgba(251, 146, 60, 0.18);
+  color: #fdba74;
+}
+
+.object-popup-body {
   margin: 0;
-  padding-top: 8px;
+  padding-top: 9px;
   border-top: 1px solid var(--glass-border-subtle);
-  font-size: 0.83rem;
-  line-height: 1.58;
+  font-size: 0.825rem;
+  line-height: 1.56;
   font-weight: 500;
   color: var(--ink-secondary);
   text-wrap: pretty;
+}
+
+.object-popup-fact {
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  font-size: 0.77rem;
+  line-height: 1.48;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.object-popup-fact strong {
+  color: var(--ink-primary);
+  font-weight: 800;
+}
+
+[data-scene-tone="night"] .object-popup-fact {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .popup-mobile-sheet {
@@ -775,23 +824,18 @@ select:focus-visible {
   z-index: 35;
   padding: 14px 16px;
   border-radius: 20px;
-  --glass-plate-alpha: 0.84;
+  --glass-plate-alpha: 0.86;
 }
 
 .popup-mobile-sheet h3 {
   margin: 0;
-  font-size: 0.96rem;
-  line-height: 1.3;
+  font-size: 1rem;
+  line-height: 1.25;
   font-weight: 800;
 }
 
-.popup-mobile-sheet p {
-  margin: 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--glass-border-subtle);
+.popup-mobile-sheet .object-popup-body {
   font-size: 0.85rem;
-  line-height: 1.56;
-  color: var(--ink-secondary);
 }
 
 /* Status Overlay (Loading / Error) */

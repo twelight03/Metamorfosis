@@ -269,10 +269,10 @@ function calculateSafePopupPosition(
   const rawX = popupProjVec.x * halfW + halfW;
   const rawY = -(popupProjVec.y * halfH) + halfH;
 
-  const minX = 152;
-  const maxX = Math.max(minX, size.width - 152);
-  const minY = 194;
-  const maxY = Math.max(minY, size.height - 246);
+  const minX = 158;
+  const maxX = Math.max(minX, size.width - 158);
+  const minY = 204;
+  const maxY = Math.max(minY, size.height - 254);
 
   return [
     THREE.MathUtils.clamp(rawX, minX, maxX),
@@ -319,12 +319,17 @@ function ActiveSceneContent({ isMobile }: { isMobile: boolean }) {
           calculatePosition={calculateSafePopupPosition}
         >
           <div
-            className="object-popup-card glass-plate"
+            className={`object-popup-card glass-plate ${selectedPopup.tone === 'animal' ? 'is-animal-popup' : 'is-plant-popup'}`}
             role="dialog"
             aria-label={selectedPopup.title}
           >
             <div className="object-popup-head">
-              <h3>{selectedPopup.title}</h3>
+              <div className="object-popup-titles">
+                {selectedPopup.eyebrow && (
+                  <span className="object-popup-eyebrow">{selectedPopup.eyebrow}</span>
+                )}
+                <h3>{selectedPopup.title}</h3>
+              </div>
               <button
                 type="button"
                 className="popup-close-btn"
@@ -335,7 +340,12 @@ function ActiveSceneContent({ isMobile }: { isMobile: boolean }) {
               </button>
             </div>
             <div className="object-popup-sub">{selectedPopup.subtitle}</div>
-            <p>{selectedPopup.description}</p>
+            <p className="object-popup-body">{selectedPopup.description}</p>
+            {selectedPopup.fact && (
+              <div className="object-popup-fact">
+                <strong>Fakta:</strong> {selectedPopup.fact}
+              </div>
+            )}
           </div>
         </Html>
       )}
@@ -519,12 +529,17 @@ export function SceneCanvas() {
 
       {is3DView && isMobile && selectedPopup && (
         <div
-          className="popup-mobile-sheet glass-plate"
+          className={`popup-mobile-sheet glass-plate ${selectedPopup.tone === 'animal' ? 'is-animal-popup' : 'is-plant-popup'}`}
           role="dialog"
           aria-label={selectedPopup.title}
         >
           <div className="object-popup-head">
-            <h3>{selectedPopup.title}</h3>
+            <div className="object-popup-titles">
+              {selectedPopup.eyebrow && (
+                <span className="object-popup-eyebrow">{selectedPopup.eyebrow}</span>
+              )}
+              <h3>{selectedPopup.title}</h3>
+            </div>
             <button
               type="button"
               className="icon-pill-btn"
@@ -535,7 +550,12 @@ export function SceneCanvas() {
             </button>
           </div>
           <div className="object-popup-sub">{selectedPopup.subtitle}</div>
-          <p>{selectedPopup.description}</p>
+          <p className="object-popup-body">{selectedPopup.description}</p>
+          {selectedPopup.fact && (
+            <div className="object-popup-fact">
+              <strong>Fakta:</strong> {selectedPopup.fact}
+            </div>
+          )}
         </div>
       )}
     </SceneErrorBoundary>

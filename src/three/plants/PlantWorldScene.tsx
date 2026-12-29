@@ -161,9 +161,11 @@ function PlantAttachedDots({
                 playSoftClick(isMuted);
                 setSelectedPopup({
                   id: `${idPrefix}-${partId}`,
+                  eyebrow: popup.eyebrow,
                   title: popup.title,
                   subtitle: popup.subtitle,
                   description: popup.description,
+                  tone: 'plant',
                   worldPos: [wx, Math.min(wy + 0.36, 2.7), wz],
                 });
               }}
@@ -634,9 +636,11 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
     playSoftClick(isMuted);
     setSelectedPopup({
       id: `plant-${species}-${part}-${Math.round(event.point.x * 10)}`,
+      eyebrow: popup.eyebrow,
       title: popup.title,
       subtitle: popup.subtitle,
       description: popup.description,
+      tone: 'plant',
       worldPos: [event.point.x, Math.min(event.point.y + 0.4, 2.6), event.point.z],
     });
   };

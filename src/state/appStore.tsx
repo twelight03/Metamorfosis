@@ -12,9 +12,12 @@ export type SceneTone = 'day' | 'night';
 
 export interface ObjectPopupInfo {
   id: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
   description: string;
+  fact?: string;
+  tone?: 'animal' | 'plant';
   worldPos?: [number, number, number];
 }
 
