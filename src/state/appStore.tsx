@@ -4,6 +4,7 @@ import { getAnimalById } from '../data/animalsData';
 import {
   WEATHER_MODES,
   type PlantSpeciesId,
+  type TimeOfDay,
   type WeatherMode,
 } from '../data/plantsData';
 
@@ -41,6 +42,10 @@ interface AppContextValue {
   compareMode: boolean;
   toggleCompareMode: () => void;
   setCompareMode: (active: boolean) => void;
+
+  // Waktu & Cahaya (Matahari / Bulan) untuk Hewan & Tumbuhan
+  timeOfDay: TimeOfDay;
+  setTimeOfDay: (time: TimeOfDay) => void;
 
   // Dunia Tumbuhan
   selectedPlantSpecies: PlantSpeciesId;
@@ -88,6 +93,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [animalCycleAutoPlay, setAnimalCycleAutoPlay] = useState<boolean>(false);
   const [compareMode, setCompareMode] = useState<boolean>(false);
 
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('day');
   const [selectedPlantSpecies, setSelectedPlantSpeciesState] = useState<PlantSpeciesId>('orchid');
   const [plantGrowth, setPlantGrowthState] = useState<number>(0.82);
   const [plantGrowthVersion, setPlantGrowthVersion] = useState<number>(0);
@@ -105,7 +111,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [focusMode, setFocusMode] = useState<boolean>(false);
 
   const sceneTone: SceneTone =
-    activeView === 'plant' ? WEATHER_MODES[weatherMode].tone : 'day';
+    activeView !== 'home' &&
+    (timeOfDay === 'night' || (activeView === 'plant' && WEATHER_MODES[weatherMode].tone === 'night'))
+      ? 'night'
+      : 'day';
 
   useEffect(() => {
     document.documentElement.dataset.sceneTone = sceneTone;
@@ -207,6 +216,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setCompareMode((p) => !p);
         },
         setCompareMode,
+        timeOfDay,
+        setTimeOfDay,
         selectedPlantSpecies,
         setSelectedPlantSpecies,
         plantGrowth,

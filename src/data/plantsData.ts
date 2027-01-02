@@ -1,7 +1,57 @@
 import type { PlantPartId } from '../three/plants/createPlant';
 
-export type WeatherMode = 'sunny' | 'rain' | 'storm' | 'night';
+export type WeatherMode = 'sunny' | 'rain' | 'drought' | 'storm';
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
 export type PlantSpeciesId = 'orchid' | 'tomato' | 'papaya';
+
+export interface TimeOfDayPreset {
+  id: TimeOfDay;
+  label: string;
+  azimuth: number;
+  elevation: number;
+  tone: 'day' | 'night';
+  growthFactor: number;
+  summary: string;
+}
+
+export const TIME_OF_DAY_PRESETS: Record<TimeOfDay, TimeOfDayPreset> = {
+  morning: {
+    id: 'morning',
+    label: 'Pagi',
+    azimuth: 15,
+    elevation: 24,
+    tone: 'day',
+    growthFactor: 0.95,
+    summary: 'Cahaya matahari pagi hangat dari timur membantu tumbuhan memulai fotosintesis.',
+  },
+  day: {
+    id: 'day',
+    label: 'Siang',
+    azimuth: 70,
+    elevation: 72,
+    tone: 'day',
+    growthFactor: 1.0,
+    summary: 'Matahari berada tinggi di langit sehingga fotosintesis berlangsung paling optimal.',
+  },
+  evening: {
+    id: 'evening',
+    label: 'Sore',
+    azimuth: 195,
+    elevation: 22,
+    tone: 'day',
+    growthFactor: 0.85,
+    summary: 'Matahari condong ke barat menciptakan cahaya keemasan dan bayangan yang memanjang.',
+  },
+  night: {
+    id: 'night',
+    label: 'Malam',
+    azimuth: 310,
+    elevation: 30,
+    tone: 'night',
+    growthFactor: 0.3,
+    summary: 'Tanpa sinar matahari, fotosintesis berhenti sementara dan permukaan diterangi cahaya bulan beserta bayangannya.',
+  },
+};
 
 export interface PlantSpeciesMeta {
   id: PlantSpeciesId;
@@ -155,6 +205,14 @@ export const WEATHER_MODES: Record<WeatherMode, WeatherInfo> = {
     effectSummary:
       'Hujan yang cukup membuat tanah lembap sehingga akar mudah menyerap air dan pertumbuhan tanaman sangat subur.',
   },
+  drought: {
+    id: 'drought',
+    label: 'Kemarau',
+    growthMultiplier: 0.35,
+    tone: 'day',
+    effectSummary:
+      'Musim kemarau yang panas dan kering membuat tanah kekurangan air sehingga rumput mengering, daun tampak layu, dan pertumbuhan tanaman melambat.',
+  },
   storm: {
     id: 'storm',
     label: 'Badai',
@@ -162,14 +220,6 @@ export const WEATHER_MODES: Record<WeatherMode, WeatherInfo> = {
     tone: 'night',
     effectSummary:
       'Angin kencang dan hujan deras dapat mengguncang batang, merusak daun/bunga, dan menghambat pertumbuhan tanaman.',
-  },
-  night: {
-    id: 'night',
-    label: 'Malam',
-    growthMultiplier: 0.3,
-    tone: 'night',
-    effectSummary:
-      'Tanpa cahaya matahari di malam hari, proses fotosintesis berhenti sementara dan pertumbuhan melambat.',
   },
 };
 

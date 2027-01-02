@@ -152,6 +152,8 @@ export function createGrass({
       uTime: { value: 0 },
       //wind interaction
       uWindStrength: { value: 0.28 },
+      uDroughtAmount: { value: 0 },
+      uNightAmount: { value: 0 },
 
       // Cursor interaction
       uCursorPosition: { value: new THREE.Vector3(999, 999, 999) },
@@ -251,11 +253,18 @@ export function createGrass({
           -mixed with random changes
     */
     fragmentShader: `
+      uniform float uDroughtAmount;
+      uniform float uNightAmount;
+
       varying vec3 vColor;
       varying float vHeight;
 
       void main() {
-        vec3 finalColor = mix(vColor * 0.65, vColor * 1.25, vHeight);
+        vec3 baseColor = mix(vColor * 0.65, vColor * 1.25, vHeight);
+        vec3 dryStraw = mix(vec3(0.45, 0.36, 0.16), vec3(0.76, 0.62, 0.28), vHeight);
+        vec3 finalColor = mix(baseColor, dryStraw, uDroughtAmount * 0.85);
+        vec3 moonTint = finalColor * vec3(0.36, 0.44, 0.58);
+        finalColor = mix(finalColor, moonTint, uNightAmount * 0.78);
         gl_FragColor = vec4(finalColor, 1.0);
       }
     `
@@ -271,10 +280,19 @@ export function createGrass({
 }
 
 //Function to animate the grass blades
-export function animateGrass(grass, elapsedTime, cursorPosition = null) {
-  grass.material.uniforms.uTime.value = elapsedTime; //sends the current time to the shader
+export function animateGrass(
+  grass,
+  elapsedTime,
+  cursorPosition = null,
+  droughtAmount = 0,
+  nightAmount = 0
+) {
+  const u = grass.material.uniforms;
+  u.uTime.value = elapsedTime;
+  u.uDroughtAmount.value = THREE.MathUtils.lerp(u.uDroughtAmount.value, droughtAmount, 0.05);
+  u.uNightAmount.value = THREE.MathUtils.lerp(u.uNightAmount.value, nightAmount, 0.05);
 
   if (cursorPosition) {
-    grass.material.uniforms.uCursorPosition.value.copy(cursorPosition); //if we have a cursor position we send it to the shader
+    u.uCursorPosition.value.copy(cursorPosition);
   }
 }

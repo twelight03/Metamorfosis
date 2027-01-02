@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAppStore } from '../state/appStore';
 import { getAnimalById } from '../data/animalsData';
 import {
+  TIME_OF_DAY_PRESETS,
   WEATHER_MODES,
   getPlantSpeciesById,
   getPlantStageFromGrowth,
@@ -14,6 +15,7 @@ export function InfoPanel() {
     setInfoPanelOpen,
     selectedAnimalId,
     animalStageIndex,
+    timeOfDay,
     selectedPlantSpecies,
     plantGrowth,
     weatherMode,
@@ -83,6 +85,7 @@ export function InfoPanel() {
 
   const stage = getPlantStageFromGrowth(plantGrowth);
   const weather = WEATHER_MODES[weatherMode];
+  const timeInfo = TIME_OF_DAY_PRESETS[timeOfDay];
   const species = getPlantSpeciesById(selectedPlantSpecies);
 
   return (
@@ -120,6 +123,11 @@ export function InfoPanel() {
       <div className="info-block">
         <h4>Pengaruh Cuaca ({weather.label})</h4>
         <p>{weather.effectSummary}</p>
+      </div>
+
+      <div className="info-block">
+        <h4>Waktu &amp; Cahaya ({timeInfo.label})</h4>
+        <p>{timeInfo.summary}</p>
       </div>
 
       <div className="info-block">

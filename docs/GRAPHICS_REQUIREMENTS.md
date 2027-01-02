@@ -210,9 +210,9 @@ $$I_{\text{specular, Phong}} = (0.0006,\; 0.0006,\; 0.0006), \quad I_{\text{tota
 | :--- | :--- | :--- | :--- |
 | Proyeksi 3D (Perspektif & Ortografik) | Perspektif terverifikasi (`InsectCanvas.tsx:1007`, `plant-sim/src/main.js:294`) | `src/three/CameraRig.tsx` + `src/components/GraphicsDemoPanel.tsx` (toggle Perspektif ↔ Ortografik + slider FOV `25°–75°`) | Lulus *(terverifikasi langsung di browser)* |
 | Transformasi 3D (Translasi, Rotasi, Skala) | Terverifikasi (`InsectCanvas.tsx:208-239`, `createPlant.js:187-226`) | `src/three/GraphicsOverride.tsx` + `src/components/GraphicsDemoPanel.tsx` (slider Translasi X/Y, Rotasi X/Y, Skala Seragam, & Reset) | Lulus *(terverifikasi langsung di browser)* |
-| Z-Buffer & Hidden Surface Removal | Terverifikasi (`kit.ts:255`, `createWetGround.js:22`) | `src/three/GraphicsOverride.tsx` (toggle `depthTest` ON/OFF + `Objek Uji Oklusi Z-Buffer` torus oranye/biru saling menyilang) | Lulus *(terverifikasi langsung di browser)* |
-| Pencahayaan Blinn-Phong (Ambient, Diffuse, Specular) | Parsial di GLSL daun/kelopak (`createLeaf.js:435-465`, `createFlower.js:421-443`) | `src/three/GraphicsOverride.tsx` (`THREE.MeshPhongMaterial`) + `src/three/SceneCanvas.tsx` (Gizmo Sumber Cahaya `L` + 5 slider) | Lulus *(terverifikasi langsung di browser)* |
-| Perhitungan Manual Titik Permukaan | — | Bagian *Perhitungan Manual* pada dokumen ini | Lulus *(terverifikasi matematis)* |
+| Z-Buffer & Back-Face Culling (HSR) | Terverifikasi (`kit.ts:255`, `createWetGround.js:22`) | `src/three/GraphicsOverride.tsx` (toggle `depthTest` ON/OFF, `Back-Face Culling` `FrontSide` vs `DoubleSide`, & objek uji torus menyilang + cangkang terbuka) | Lulus *(terverifikasi langsung di browser)* |
+| Pencahayaan Blinn-Phong & Phong Klasik | Parsial di GLSL daun/kelopak (`createLeaf.js:435-465`, `createFlower.js:421-443`) | `src/three/GraphicsOverride.tsx` (`THREE.MeshPhongMaterial`), `src/three/SceneCanvas.tsx` (Gizmo `L`), & `src/utils/phongMath.ts` (Verifikator 1 titik `N, L, V, H, R` → RGB di `Panel`) | Lulus *(terverifikasi langsung di browser)* |
+| Perhitungan Manual vs Hasil Program (1 Titik) | — | Bagian *Perhitungan Manual* di dokumen ini dicocokkan 1:1 dengan modul `src/utils/phongMath.ts` (`#54CC5B` / `#38B03F`) & tombol **Set Uji Manual** pada `Panel` | Lulus *(terverifikasi unit test & browser)* |
 
 ---
 

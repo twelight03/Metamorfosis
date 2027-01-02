@@ -66,8 +66,8 @@ Konteks materi mengacu langsung pada buku teks resmi **Ilmu Pengetahuan Alam dan
   3. **Tanaman Pepaya**: Biji → Kecambah → Tunas Muda → Dewasa & Berbunga → Berbuah Matang (batang beruas, daun menjari, buah oranye).
 - **Bagian-Bagian Tumbuhan dan Fungsinya**: Pengenalan visual **Akar**, **Batang**, **Daun**, serta **Bunga & Buah** melalui titik info 3D dan pop-up ringkas pada setiap tumbuhan (baik tanaman utama, pendamping, maupun hasil tanam biji).
 - **Faktor Lingkungan, Cuaca, Matahari, dan Pelestarian Tumbuhan**:
-  - 4 mode cuaca (*Cerah*, *Hujan Cukup*, *Badai*, *Malam*) yang memengaruhi visual dan laju pertumbuhan tanaman secara nyata.
-  - Kontrol posisi **Matahari & Bayangan** (preset Pagi, Siang, Sore + slider Arah/Tinggi Matahari) yang menggerakkan matahari 3D dan arah bayangan real-time.
+  - 4 mode cuaca (*Cerah*, *Hujan Cukup*, *Kemarau*, *Badai*) yang memengaruhi visual (tanah kering & daun menguning saat kemarau, hujan/badai) sekaligus laju pertumbuhan tanaman secara nyata.
+  - Kontrol **Waktu & Posisi Cahaya** (preset *Pagi*, *Siang*, *Sore*, *Malam* + slider Arah/Tinggi) yang menggerakkan **Matahari** atau **Bulan** 3D beserta arah bayangannya secara real-time di Dunia Hewan maupun Dunia Tumbuhan.
   - Upaya manusia merawat dan melestarikan tumbuhan pada drawer **Materi**.
 
 ---

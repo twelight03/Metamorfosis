@@ -1,7 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useAppStore } from '../state/appStore';
 import { useGraphicsStore } from '../state/graphicsStore';
+import {
+  MANUAL_TEST_PRESET,
+  computeSinglePointIllumination,
+  formatVec3,
+} from '../utils/phongMath';
 
 export function GraphicsDemoPanel() {
+  const { timeOfDay, setTimeOfDay } = useAppStore();
   const {
     graphics,
     setPanelOpen,
@@ -10,6 +17,36 @@ export function GraphicsDemoPanel() {
     resetTransform,
     resetAll,
   } = useGraphicsStore();
+  const lightLabel = timeOfDay === 'night' ? 'Bulan' : 'Matahari';
+
+  const calc = useMemo(
+    () =>
+      computeSinglePointIllumination({
+        ambientIntensity: graphics.ambientIntensity,
+        diffuseIntensity: graphics.diffuseIntensity,
+        specularIntensity: graphics.specularIntensity,
+        shininess: graphics.shininess,
+        lightAzimuthDeg: graphics.lightAzimuth,
+        lightElevationDeg: graphics.lightElevation,
+      }),
+    [
+      graphics.ambientIntensity,
+      graphics.diffuseIntensity,
+      graphics.specularIntensity,
+      graphics.shininess,
+      graphics.lightAzimuth,
+      graphics.lightElevation,
+    ],
+  );
+
+  const applyManualVerificationPreset = () => {
+    setTimeOfDay('day');
+    updateGraphics({
+      phongModeEnabled: true,
+      showLightGizmo: true,
+      ...MANUAL_TEST_PRESET,
+    });
+  };
 
   useEffect(() => {
     if (!graphics.panelOpen) return;
@@ -163,11 +200,11 @@ export function GraphicsDemoPanel() {
         </button>
       </section>
 
-      {/* 3. Z-Buffer / Depth Testing */}
+      {/* 3. Z-Buffer & Back-Face Culling (HSR) */}
       <section className="drawer-section">
-        <h3>3. Z-Buffer (HSR)</h3>
+        <h3>3. Z-Buffer &amp; Back-Face Culling</h3>
         <label className="toggle-row" htmlFor="toggle-depth-test">
-          <span>Aktifkan Depth Test</span>
+          <span>Aktifkan Depth Test (Z-Buffer)</span>
           <input
             id="toggle-depth-test"
             type="checkbox"
@@ -175,8 +212,17 @@ export function GraphicsDemoPanel() {
             onChange={(e) => updateGraphics({ depthTestEnabled: e.target.checked })}
           />
         </label>
+        <label className="toggle-row" htmlFor="toggle-backface-culling">
+          <span>Back-Face Culling (FrontSide)</span>
+          <input
+            id="toggle-backface-culling"
+            type="checkbox"
+            checked={Boolean(graphics.backFaceCullingEnabled ?? true)}
+            onChange={(e) => updateGraphics({ backFaceCullingEnabled: e.target.checked })}
+          />
+        </label>
         <label className="toggle-row" htmlFor="toggle-zbuffer-helper">
-          <span>Objek Uji Oklusi Z-Buffer</span>
+          <span>Objek Uji Oklusi &amp; Culling</span>
           <input
             id="toggle-zbuffer-helper"
             type="checkbox"
@@ -277,7 +323,7 @@ export function GraphicsDemoPanel() {
 
         <label className="slider-field">
           <span className="slider-label">
-            <span>Arah Matahari (Azimuth)</span>
+            <span>Arah {lightLabel} (Azimuth)</span>
             <span className="slider-value">{graphics.lightAzimuth}°</span>
           </span>
           <input
@@ -292,18 +338,79 @@ export function GraphicsDemoPanel() {
 
         <label className="slider-field">
           <span className="slider-label">
-            <span>Tinggi Matahari (Elevasi)</span>
-            <span className="slider-value">{graphics.lightElevation}°</span>
+            <span>Tinggi {lightLabel} (Elevasi)</span>
+            <span className="slider-value">{graphics.lightElevation.toFixed(1)}°</span>
           </span>
           <input
             type="range"
             min={15}
             max={85}
             step={1}
-            value={graphics.lightElevation}
+            value={Math.round(graphics.lightElevation)}
             onChange={(e) => updateGraphics({ lightElevation: Number(e.target.value) })}
           />
         </label>
+
+        {/* 5. Verifikasi Live Perhitungan 1 Titik Permukaan (Cocok dengan Perhitungan Manual) */}
+        <div className="phong-calc-card" aria-label="Verifikasi perhitungan pencahayaan 1 titik">
+          <div className="phong-calc-head">
+            <span>Uji 1 Titik Daun P=(0,1,0)</span>
+            <button
+              type="button"
+              className="phong-preset-btn"
+              onClick={applyManualVerificationPreset}
+            >
+              Set Uji Manual
+            </button>
+          </div>
+
+          <div className="phong-vec-grid">
+            <span>
+              <strong>N</strong> {formatVec3(calc.N)}
+            </span>
+            <span>
+              <strong>L</strong> {formatVec3(calc.L)}
+            </span>
+            <span>
+              <strong>V</strong> {formatVec3(calc.V)}
+            </span>
+            <span>
+              <strong>H</strong> {formatVec3(calc.H)}
+            </span>
+            <span>
+              <strong>R</strong> {formatVec3(calc.R)}
+            </span>
+            <span>
+              <strong>N·L</strong> {calc.nDotL.toFixed(2)} · <strong>N·H</strong>{' '}
+              {calc.nDotH.toFixed(2)}
+            </span>
+          </div>
+
+          <div className="phong-result-list">
+            <div className="phong-result-row">
+              <span
+                className="phong-swatch"
+                style={{ backgroundColor: calc.hexBlinn }}
+                aria-hidden="true"
+              />
+              <span className="phong-result-label">Blinn-Phong</span>
+              <span className="phong-result-val">
+                RGB({calc.rgb255Blinn.join(', ')}) {calc.hexBlinn}
+              </span>
+            </div>
+            <div className="phong-result-row">
+              <span
+                className="phong-swatch"
+                style={{ backgroundColor: calc.hexPhong }}
+                aria-hidden="true"
+              />
+              <span className="phong-result-label">Phong Klasik</span>
+              <span className="phong-result-val">
+                RGB({calc.rgb255Phong.join(', ')}) {calc.hexPhong}
+              </span>
+            </div>
+          </div>
+        </div>
 
         <button type="button" className="btn-secondary" onClick={resetAll}>
           Reset Semua Parameter

@@ -145,6 +145,7 @@ export function createLeaf(options = {}) {
       uBaseColor: { value: leafColor },
       uNightColor: { value: leafNightColor },
       uNightAmount: { value: 0 },
+      uDroughtAmount: { value: 0 },
 
       //wind settings
       uWindStrength: { value: windStrength },
@@ -299,6 +300,7 @@ export function createLeaf(options = {}) {
       uniform vec3 uBaseColor;
       uniform vec3 uNightColor;
       uniform float uNightAmount;
+      uniform float uDroughtAmount;
 
       uniform vec3 uFireflyPositions[8];
       uniform int uFireflyCount;
@@ -326,8 +328,10 @@ export function createLeaf(options = {}) {
         float h = vHeightFactor;
         float side = vSideFactor;
 
+        vec3 dryLeafColor = vec3(0.54, 0.50, 0.20);
+        vec3 activeDayColor = mix(uBaseColor, dryLeafColor, uDroughtAmount * 0.72);
         vec3 baseColor = mix(
-          uBaseColor,
+          activeDayColor,
           uNightColor,
           uNightAmount
         );
@@ -528,7 +532,8 @@ export function updateLeaf(
   rainAmount = 0,
   lightningIntensity = 0, 
   stormWind = 0, 
-  isNight = false
+  isNight = false,
+  droughtAmount = 0
 ) {
   const {
     material,
@@ -542,12 +547,19 @@ export function updateLeaf(
   material.uniforms.uRainAmount.value = rainAmount;
   material.uniforms.uLightningIntensity.value = lightningIntensity;
 
-  //sending to the shader the right color depending on day/night mode
+  //sending to the shader the right color depending on day/night & drought mode
   if (material.uniforms.uNightAmount) {
       material.uniforms.uNightAmount.value = THREE.MathUtils.lerp(
         material.uniforms.uNightAmount.value,
         isNight ? 1 : 0,
         0.04
+      );
+  }
+  if (material.uniforms.uDroughtAmount) {
+      material.uniforms.uDroughtAmount.value = THREE.MathUtils.lerp(
+        material.uniforms.uDroughtAmount.value,
+        droughtAmount,
+        0.05
       );
   }
 

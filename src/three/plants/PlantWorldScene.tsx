@@ -4,6 +4,7 @@ import { Billboard } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAppStore } from '../../state/appStore';
 import {
+  TIME_OF_DAY_PRESETS,
   WEATHER_MODES,
   getSpeciesPartPopup,
   type PlantSpeciesId,
@@ -204,6 +205,7 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
     plantGrowthVersion,
     plantFlowerColor,
     isPlaying,
+    timeOfDay,
     weatherMode,
     seedPlantingMode,
     setSeedPlantingMode,
@@ -217,9 +219,12 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
   } = useAppStore();
 
   const weather = WEATHER_MODES[weatherMode];
-  const isNight = weatherMode === 'night';
+  const timePreset = TIME_OF_DAY_PRESETS[timeOfDay];
+  const isNight = timeOfDay === 'night';
+  const isDrought = weatherMode === 'drought';
   const isRaining = weatherMode === 'rain' || weatherMode === 'storm';
   const isStorm = weatherMode === 'storm';
+  const effectiveGrowthRate = weather.growthMultiplier * timePreset.growthFactor;
 
   const cursorWorldRef = useRef<THREE.Vector3>(new THREE.Vector3(999, 999, 999));
   const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
@@ -472,7 +477,11 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
         ? 0.28
         : 0.14;
 
-    animateGrass(envBundle.grass, t, cursorWorldRef.current);
+    const droughtAmount = isDrought ? 1 : 0;
+    const nightAmount = isNight ? 1 : 0;
+
+    animateGrass(envBundle.grass, t, cursorWorldRef.current, droughtAmount, nightAmount);
+    envBundle.ground.setSurfaceTone(droughtAmount, nightAmount);
     animateAirParticles(envBundle.airParticles, t, isNight || isStorm);
     envBundle.rain.update(
       dt,
@@ -488,6 +497,7 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
       rainAmount: effectiveRain,
       stormWind: isStorm ? 1.0 : isRaining ? 0.35 : 0.0,
       isNight: isNight || isStorm,
+      droughtAmount,
     };
 
     let reportedGrowth = lastReportedGrowthRef.current;
@@ -496,19 +506,19 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
       reportedGrowth = plantsBundle.mainPlant.update({
         ...commonParams,
         elapsedTime: t,
-        growthSpeed: weather.growthMultiplier,
+        growthSpeed: effectiveGrowthRate,
       });
 
       plantsBundle.sidePlantLeft.update({
         ...commonParams,
         elapsedTime: t + 1.1,
-        growthSpeed: weather.growthMultiplier * 0.9,
+        growthSpeed: effectiveGrowthRate * 0.9,
       });
 
       plantsBundle.sidePlantRight.update({
         ...commonParams,
         elapsedTime: t + 2.3,
-        growthSpeed: weather.growthMultiplier * 0.82,
+        growthSpeed: effectiveGrowthRate * 0.82,
       });
     }
 
@@ -570,7 +580,7 @@ export function PlantWorldScene({ isMobile }: { isMobile: boolean }) {
         ...commonParams,
         elapsedTime: t + idx * 0.7,
         autoGrow: isPlaying,
-        growthSpeed: Math.max(0.95, weather.growthMultiplier * 1.25),
+        growthSpeed: Math.max(0.55, effectiveGrowthRate * 1.25),
       });
       if (gardenCleared && idx === extraPlantsRef.current.length - 1) {
         reportedGrowth = eg;

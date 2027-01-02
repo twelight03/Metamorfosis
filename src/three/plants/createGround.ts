@@ -85,6 +85,7 @@ function createProceduralSoilTextures(): {
 export function createProceduralGround(radius = 4.9): {
   group: THREE.Group;
   topSurface: THREE.Mesh;
+  setSurfaceTone: (droughtAmount: number, nightAmount: number) => void;
   dispose: () => void;
 } {
   const group = new THREE.Group();
@@ -161,6 +162,24 @@ export function createProceduralGround(radius = 4.9): {
   edge.userData.ignoreGraphicsOverride = true;
   group.add(edge);
 
+  const normalTop = new THREE.Color(0xffffff);
+  const dryTop = new THREE.Color(0xe6c391);
+  const nightTop = new THREE.Color(0x9cb1c9);
+  const normalIsland = new THREE.Color(0xdfd3c4);
+  const dryIsland = new THREE.Color(0xdcb987);
+  const targetTop = new THREE.Color();
+  const targetIsland = new THREE.Color();
+
+  const setSurfaceTone = (droughtAmount: number, nightAmount: number) => {
+    targetTop.copy(normalTop).lerp(dryTop, droughtAmount * 0.85).lerp(nightTop, nightAmount * 0.55);
+    topMat.color.lerp(targetTop, 0.06);
+    targetIsland
+      .copy(normalIsland)
+      .lerp(dryIsland, droughtAmount * 0.75)
+      .lerp(nightTop, nightAmount * 0.45);
+    islandMat.color.lerp(targetIsland, 0.06);
+  };
+
   const dispose = () => {
     topGeo.dispose();
     topMat.dispose();
@@ -172,5 +191,5 @@ export function createProceduralGround(radius = 4.9): {
     bumpMap.dispose();
   };
 
-  return { group, topSurface, dispose };
+  return { group, topSurface, setSurfaceTone, dispose };
 }

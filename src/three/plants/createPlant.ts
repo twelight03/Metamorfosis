@@ -91,6 +91,7 @@ export interface PlantInstance {
     rainAmount: number;
     stormWind: number;
     isNight: boolean;
+    droughtAmount?: number;
   }) => number;
   getGrowth: () => number;
 }
@@ -245,6 +246,7 @@ export function createAdaptedPlant(
     rainAmount,
     stormWind,
     isNight,
+    droughtAmount = 0,
   }: {
     deltaTime: number;
     elapsedTime: number;
@@ -254,6 +256,7 @@ export function createAdaptedPlant(
     rainAmount: number;
     stormWind: number;
     isNight: boolean;
+    droughtAmount?: number;
   }): number {
     if (autoGrow && currentGrowth < 1 && growthSpeed > 0) {
       setGrowth(currentGrowth + deltaTime * 0.075 * growthSpeed);
@@ -271,9 +274,9 @@ export function createAdaptedPlant(
       growthMask;
 
     windMovement.rotation.z = baseWindRotation.z + swayZ;
-    windMovement.rotation.x = baseWindRotation.x + swayX;
+    windMovement.rotation.x = baseWindRotation.x + swayX + droughtAmount * 0.09 * growthMask;
 
-    // Bug PlantSim asli diperbaiki: sertakan argumen stormWind sebelum isNight!
+    // Bug PlantSim asli diperbaiki: sertakan argumen stormWind, isNight, & droughtAmount
     for (const leaf of leaves) {
       updateLeaf(
         leaf,
@@ -284,6 +287,7 @@ export function createAdaptedPlant(
         0,
         stormWind,
         isNight,
+        droughtAmount,
       );
     }
 

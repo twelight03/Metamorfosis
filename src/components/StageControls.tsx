@@ -6,9 +6,11 @@ import { ANIMALS_DATA, getAnimalById } from '../data/animalsData';
 import {
   PLANT_SPECIES,
   PLANT_STAGES,
+  TIME_OF_DAY_PRESETS,
   WEATHER_MODES,
   getPlantSpeciesById,
   getPlantStageFromGrowth,
+  type TimeOfDay,
   type WeatherMode,
 } from '../data/plantsData';
 
@@ -44,10 +46,17 @@ function IconPlant() {
 }
 
 function IconWeather({ mode }: { mode: WeatherMode }) {
-  if (mode === 'night') {
+  if (mode === 'drought') {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        <circle cx="12" cy="8.5" r="3.5" />
+        <line x1="12" y1="2" x2="12" y2="3.5" />
+        <line x1="6.4" y1="4.4" x2="7.5" y2="5.5" />
+        <line x1="17.6" y1="4.4" x2="16.5" y2="5.5" />
+        <line x1="4.5" y1="8.5" x2="6" y2="8.5" />
+        <line x1="18" y1="8.5" x2="19.5" y2="8.5" />
+        <path d="M5 16c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0" />
+        <path d="M6.5 20c1.4-1 2.7-1 4 0s2.6 1 4 0 2.6-1 4 0" />
       </svg>
     );
   }
@@ -72,6 +81,14 @@ function IconWeather({ mode }: { mode: WeatherMode }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M17.5 19H9a5 5 0 0 1-.8-9.93A6 6 0 0 1 19.7 11a4 4 0 0 1-2.2 8Z" />
+    </svg>
+  );
+}
+
+function IconMoon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
 }
@@ -196,6 +213,8 @@ export function StageControls() {
     startAnimalCycle,
     compareMode,
     toggleCompareMode,
+    timeOfDay,
+    setTimeOfDay,
     selectedPlantSpecies,
     setSelectedPlantSpecies,
     plantGrowth,
@@ -247,98 +266,103 @@ export function StageControls() {
     setOpenMenu((prev) => (prev === menu ? null : menu));
   };
 
-  const renderSunDropup = () => (
-    <div className="dropup-anchor">
-      <button
-        type="button"
-        className={`dock-icon-btn ${openMenu === 'sun' ? 'is-active is-sky is-menu-open' : ''}`}
-        onClick={() => toggleMenu('sun')}
-        aria-expanded={openMenu === 'sun'}
-        aria-haspopup="dialog"
-        aria-label="Posisi Matahari & Bayangan"
-        data-tooltip="Matahari & Bayangan"
-      >
-        <IconSun />
-      </button>
+  const renderSunDropup = () => {
+    const isNight = timeOfDay === 'night';
+    const celestialName = isNight ? 'Bulan' : 'Matahari';
+    const timePreset = TIME_OF_DAY_PRESETS[timeOfDay];
 
-      {openMenu === 'sun' && (
-        <div
-          className="dropup-menu sun-popover glass-plate"
-          role="dialog"
-          aria-label="Atur Posisi Matahari dan Bayangan"
+    return (
+      <div className="dropup-anchor">
+        <button
+          type="button"
+          className={`dock-icon-btn ${openMenu === 'sun' ? 'is-active is-sky is-menu-open' : isNight ? 'is-active is-sky' : ''}`}
+          onClick={() => toggleMenu('sun')}
+          aria-expanded={openMenu === 'sun'}
+          aria-haspopup="dialog"
+          aria-label={`Waktu & Posisi ${celestialName}`}
+          data-tooltip={`Waktu: ${timePreset.label} (${celestialName})`}
         >
-          <div className="dropup-title">Posisi Matahari &amp; Bayangan</div>
-          <div className="sun-preset-row">
-            <button
-              type="button"
-              className="dock-chip"
-              onClick={() => updateGraphics({ lightAzimuth: 15, lightElevation: 24 })}
-            >
-              Pagi
-            </button>
-            <button
-              type="button"
-              className="dock-chip"
-              onClick={() => updateGraphics({ lightAzimuth: 70, lightElevation: 72 })}
-            >
-              Siang
-            </button>
-            <button
-              type="button"
-              className="dock-chip"
-              onClick={() => updateGraphics({ lightAzimuth: 195, lightElevation: 22 })}
-            >
-              Sore
-            </button>
-          </div>
+          {isNight ? <IconMoon /> : <IconSun />}
+        </button>
 
-          <label className="slider-field">
-            <span className="slider-label">
-              <span>Arah ({compassLabel(graphics.lightAzimuth)})</span>
-              <span className="slider-value">{graphics.lightAzimuth}°</span>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={360}
-              step={5}
-              value={graphics.lightAzimuth}
-              onChange={(e) => updateGraphics({ lightAzimuth: Number(e.target.value) })}
-            />
-          </label>
-
-          <label className="slider-field">
-            <span className="slider-label">
-              <span>Tinggi Matahari</span>
-              <span className="slider-value">{graphics.lightElevation}°</span>
-            </span>
-            <input
-              type="range"
-              min={15}
-              max={85}
-              step={1}
-              value={graphics.lightElevation}
-              onChange={(e) => updateGraphics({ lightElevation: Number(e.target.value) })}
-            />
-          </label>
-
-          <label
-            className="toggle-row"
-            htmlFor="sun-ray-toggle"
-            style={{ minHeight: 34, fontSize: '0.82rem' }}
+        {openMenu === 'sun' && (
+          <div
+            className="dropup-menu sun-popover glass-plate"
+            role="dialog"
+            aria-label="Atur Waktu, Matahari, Bulan, dan Bayangan"
           >
-            <span>Tampilkan Garis Sinar</span>
-            <input
-              id="sun-ray-toggle"
-              type="checkbox"
-              checked={graphics.showLightGizmo}
-              onChange={(e) => updateGraphics({ showLightGizmo: e.target.checked })}
-            />
-          </label>
-        </div>
-      )}
-    </div>
-  );
+            <div className="dropup-title">Waktu &amp; Posisi {celestialName}</div>
+            <div className="sun-preset-row">
+              {(Object.keys(TIME_OF_DAY_PRESETS) as TimeOfDay[]).map((key) => {
+                const p = TIME_OF_DAY_PRESETS[key];
+                const active = timeOfDay === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`dock-chip ${active ? 'is-active is-sky' : ''}`}
+                    onClick={() => {
+                      playSoftClick(isMuted);
+                      setTimeOfDay(key);
+                      updateGraphics({ lightAzimuth: p.azimuth, lightElevation: p.elevation });
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label className="slider-field">
+              <span className="slider-label">
+                <span>
+                  Arah {celestialName} ({compassLabel(graphics.lightAzimuth)})
+                </span>
+                <span className="slider-value">{graphics.lightAzimuth}°</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={360}
+                step={5}
+                value={graphics.lightAzimuth}
+                onChange={(e) => updateGraphics({ lightAzimuth: Number(e.target.value) })}
+              />
+            </label>
+
+            <label className="slider-field">
+              <span className="slider-label">
+                <span>Tinggi {celestialName}</span>
+                <span className="slider-value">{graphics.lightElevation}°</span>
+              </span>
+              <input
+                type="range"
+                min={15}
+                max={85}
+                step={1}
+                value={graphics.lightElevation}
+                onChange={(e) => updateGraphics({ lightElevation: Number(e.target.value) })}
+              />
+            </label>
+
+            <label
+              className="toggle-row"
+              htmlFor="sun-ray-toggle"
+              style={{ minHeight: 34, fontSize: '0.82rem' }}
+            >
+              <span>Tampilkan Garis Sinar</span>
+              <input
+                id="sun-ray-toggle"
+                type="checkbox"
+                checked={graphics.showLightGizmo}
+                onChange={(e) => updateGraphics({ showLightGizmo: e.target.checked })}
+              />
+            </label>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   if (activeView === 'animal') {
     const animal = getAnimalById(selectedAnimalId);

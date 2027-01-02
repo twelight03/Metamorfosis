@@ -18,6 +18,7 @@ export interface GraphicsState {
   fov: number;
   transform: TransformState;
   depthTestEnabled: boolean;
+  backFaceCullingEnabled: boolean;
   showZBufferHelper: boolean;
   phongModeEnabled: boolean;
   showLightGizmo: boolean;
@@ -45,6 +46,7 @@ const DEFAULT_GRAPHICS: GraphicsState = {
   fov: 40,
   transform: { ...DEFAULT_TRANSFORM },
   depthTestEnabled: true,
+  backFaceCullingEnabled: true,
   showZBufferHelper: false,
   phongModeEnabled: false,
   showLightGizmo: false,

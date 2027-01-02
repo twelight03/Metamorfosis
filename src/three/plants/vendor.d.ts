@@ -11,6 +11,7 @@ declare module './vendor/createLeaf.js' {
     lightningIntensity?: number,
     stormWind?: number,
     isNight?: boolean,
+    droughtAmount?: number,
   ): void;
 }
 
@@ -34,6 +35,8 @@ declare module './vendor/createGrass.js' {
     grass: THREE.Mesh,
     elapsedTime: number,
     cursorPosition?: THREE.Vector3 | null,
+    droughtAmount?: number,
+    nightAmount?: number,
   ): void;
 }
 

@@ -203,6 +203,7 @@ export function createTomatoPlant(
   const greenColor = new THREE.Color('#4d9a2a');
   const orangeColor = new THREE.Color('#ea580c');
   const redColor = new THREE.Color('#dc2626');
+  const tomatoLeafTarget = new THREE.Color();
   let currentGrowth = 0.82;
 
   function setGrowth(growth: number) {
@@ -254,6 +255,7 @@ export function createTomatoPlant(
     growthSpeed,
     stormWind,
     isNight,
+    droughtAmount = 0,
   }: Parameters<PlantInstance['update']>[0]): number {
     if (autoGrow && currentGrowth < 1 && growthSpeed > 0) {
       setGrowth(currentGrowth + deltaTime * 0.075 * growthSpeed);
@@ -265,9 +267,12 @@ export function createTomatoPlant(
 
     windMovement.rotation.z = baseWindRot.z + Math.sin(elapsedTime * windSpd + windPhase) * windAmp * mask;
     windMovement.rotation.x =
-      baseWindRot.x + Math.sin(elapsedTime * windSpd * 0.7 + windPhase) * windAmp * 0.45 * mask;
+      baseWindRot.x +
+      Math.sin(elapsedTime * windSpd * 0.7 + windPhase) * windAmp * 0.45 * mask +
+      droughtAmount * 0.08 * mask;
 
-    leafMat.color.set(isNight ? 0x1e4d23 : 0x2f8532);
+    tomatoLeafTarget.setHex(isNight ? 0x1e4d23 : droughtAmount > 0.5 ? 0x7a8032 : 0x2f8532);
+    leafMat.color.lerp(tomatoLeafTarget, 0.08);
     return currentGrowth;
   }
 
@@ -460,6 +465,7 @@ export function createPapayaPlant(
   const unripe = new THREE.Color('#3f8a34');
   const ripening = new THREE.Color('#eab308');
   const ripeOrange = new THREE.Color('#f97316');
+  const papayaLeafTarget = new THREE.Color();
   let currentGrowth = 0.84;
 
   function setGrowth(growth: number) {
@@ -514,6 +520,7 @@ export function createPapayaPlant(
     growthSpeed,
     stormWind,
     isNight,
+    droughtAmount = 0,
   }: Parameters<PlantInstance['update']>[0]): number {
     if (autoGrow && currentGrowth < 1 && growthSpeed > 0) {
       setGrowth(currentGrowth + deltaTime * 0.075 * growthSpeed);
@@ -525,9 +532,13 @@ export function createPapayaPlant(
 
     windMovement.rotation.z = baseWindRot.z + Math.sin(elapsedTime * windSpd + windPhase) * windAmp * mask;
     windMovement.rotation.x =
-      baseWindRot.x + Math.sin(elapsedTime * windSpd * 0.75 + windPhase) * windAmp * 0.4 * mask;
+      baseWindRot.x +
+      Math.sin(elapsedTime * windSpd * 0.75 + windPhase) * windAmp * 0.4 * mask +
+      droughtAmount * 0.07 * mask;
 
-    leafMat.color.set(isNight ? 0x1a4a22 : 0x2d8636);
+    const targetLeafHex = isNight ? 0x1a4a22 : droughtAmount > 0.5 ? 0x7b7f30 : 0x2d8636;
+    papayaLeafTarget.setHex(targetLeafHex);
+    leafMat.color.lerp(papayaLeafTarget, 0.08);
     return currentGrowth;
   }
 

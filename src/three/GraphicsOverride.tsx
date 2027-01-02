@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useGraphicsStore } from '../state/graphicsStore';
 
 const originalMaterials = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+const originalSides = new WeakMap<THREE.Material, THREE.Side>();
 const phongOverrides = new WeakMap<THREE.Mesh, THREE.MeshPhongMaterial>();
 
 function toRad(deg: number): number {
@@ -30,6 +31,10 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
 
       if (!originalMaterials.has(obj)) {
         originalMaterials.set(obj, obj.material);
+        const origList = Array.isArray(obj.material) ? obj.material : [obj.material];
+        origList.forEach((m) => {
+          if (!originalSides.has(m)) originalSides.set(m, m.side);
+        });
       }
 
       if (graphics.phongModeEnabled) {
@@ -46,7 +51,7 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
             color: baseColor,
             specular: specColor.clone(),
             shininess: graphics.shininess,
-            side: firstMat?.side ?? THREE.FrontSide,
+            side: graphics.backFaceCullingEnabled ? THREE.FrontSide : THREE.DoubleSide,
           });
           phongOverrides.set(obj, phong);
         }
@@ -54,6 +59,7 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
         phong.specular.copy(specColor);
         phong.shininess = graphics.shininess;
         phong.depthTest = graphics.depthTestEnabled;
+        phong.side = graphics.backFaceCullingEnabled ? THREE.FrontSide : THREE.DoubleSide;
         phong.needsUpdate = true;
         obj.material = phong;
       } else {
@@ -63,6 +69,9 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
           const mats = Array.isArray(orig) ? orig : [orig];
           mats.forEach((m) => {
             m.depthTest = graphics.depthTestEnabled;
+            m.side = graphics.backFaceCullingEnabled
+              ? (originalSides.get(m) ?? THREE.FrontSide)
+              : THREE.DoubleSide;
             m.needsUpdate = true;
           });
         }
@@ -71,6 +80,7 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
   }, [
     graphics.phongModeEnabled,
     graphics.depthTestEnabled,
+    graphics.backFaceCullingEnabled,
     graphics.specularIntensity,
     graphics.shininess,
   ]);
@@ -88,7 +98,7 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
     >
       {children}
 
-      {/* Objek Uji Oklusi Z-Buffer: 2 bidang/cincin saling menyilang untuk memvisualisasikan Depth Test ON vs OFF */}
+      {/* Objek Uji HSR (Z-Buffer & Back-Face Culling): 2 torus menyilang + cangkang terbuka */}
       {graphics.showZBufferHelper && (
         <group position={[0, 1.15, 0]}>
           <mesh position={[-0.35, 0, -0.35]} renderOrder={1}>
@@ -99,6 +109,7 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
               shininess={48}
               depthTest={graphics.depthTestEnabled}
               depthWrite={graphics.depthTestEnabled}
+              side={graphics.backFaceCullingEnabled ? THREE.FrontSide : THREE.DoubleSide}
             />
           </mesh>
           <mesh position={[0.35, 0, 0.35]} rotation={[0, Math.PI / 2, 0]} renderOrder={2}>
@@ -109,6 +120,19 @@ export function GraphicsOverride({ children }: { children: ReactNode }) {
               shininess={48}
               depthTest={graphics.depthTestEnabled}
               depthWrite={graphics.depthTestEnabled}
+              side={graphics.backFaceCullingEnabled ? THREE.FrontSide : THREE.DoubleSide}
+            />
+          </mesh>
+          {/* Setengah bola terbuka untuk mendemonstrasikan Back-Face Culling (FrontSide vs DoubleSide) */}
+          <mesh position={[0, 0.95, 0]} rotation={[0.45, 0, 0]} renderOrder={3}>
+            <sphereGeometry args={[0.46, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+            <meshPhongMaterial
+              color="#16a34a"
+              specular="#ffffff"
+              shininess={36}
+              depthTest={graphics.depthTestEnabled}
+              depthWrite={graphics.depthTestEnabled}
+              side={graphics.backFaceCullingEnabled ? THREE.FrontSide : THREE.DoubleSide}
             />
           </mesh>
         </group>
