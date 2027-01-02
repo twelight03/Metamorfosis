@@ -35,14 +35,17 @@ describe('Validasi Aset 3D & Materi LIFEVERSE 3D', () => {
     );
   });
 
-  it('mencocokkan hasil perhitungan program 1 titik daun P=(0,1,0) dengan perhitungan manual Phong & Blinn-Phong', () => {
+  it('mencocokkan hasil perhitungan program 1 titik daun P=(0,1,0) dengan perhitungan manual & mendukung input kustom bebas', () => {
     const res = computeSinglePointIllumination({
+      point: MANUAL_TEST_PRESET.manualPoint.point,
+      normal: MANUAL_TEST_PRESET.manualPoint.normal,
+      lightPos: MANUAL_TEST_PRESET.manualPoint.lightPos,
+      viewPos: MANUAL_TEST_PRESET.manualPoint.viewPos,
+      materialHex: MANUAL_TEST_PRESET.manualPoint.materialHex,
       ambientIntensity: MANUAL_TEST_PRESET.ambientIntensity,
       diffuseIntensity: MANUAL_TEST_PRESET.diffuseIntensity,
       specularIntensity: MANUAL_TEST_PRESET.specularIntensity,
       shininess: MANUAL_TEST_PRESET.shininess,
-      lightAzimuthDeg: MANUAL_TEST_PRESET.lightAzimuth,
-      lightElevationDeg: MANUAL_TEST_PRESET.lightElevation,
     });
     expect(res.L.x).toBeCloseTo(0.6, 2);
     expect(res.L.y).toBeCloseTo(0.8, 2);
@@ -53,6 +56,21 @@ describe('Validasi Aset 3D & Materi LIFEVERSE 3D', () => {
     expect(res.rgb255Blinn).toEqual([84, 204, 91]);
     expect(res.hexPhong).toBe('#38B03F');
     expect(res.rgb255Phong).toEqual([56, 176, 63]);
+
+    // Uji input kustom bebas (warna merah & arah cahaya/normal diubah)
+    const custom = computeSinglePointIllumination({
+      point: { x: 1, y: 0, z: 0 },
+      normal: { x: 0, y: 1, z: 0 },
+      lightPos: { x: 1, y: 4, z: 0 },
+      viewPos: { x: 1, y: 4, z: 0 },
+      materialHex: '#dc2626',
+      ambientIntensity: 0.2,
+      diffuseIntensity: 1.0,
+      specularIntensity: 0.5,
+      shininess: 16,
+    });
+    expect(custom.nDotL).toBeCloseTo(1.0, 2);
+    expect(custom.rgb255Blinn[0]).toBeGreaterThan(custom.rgb255Blinn[1]);
   });
 
   it('membangun model 3D Tanaman Tomat dan Pepaya dengan transisi tahap pertumbuhan mulus', () => {

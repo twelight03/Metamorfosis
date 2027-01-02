@@ -2,10 +2,54 @@ import { useEffect, useMemo } from 'react';
 import { useAppStore } from '../state/appStore';
 import { useGraphicsStore } from '../state/graphicsStore';
 import {
+  DEFAULT_MANUAL_POINT,
   MANUAL_TEST_PRESET,
   computeSinglePointIllumination,
   formatVec3,
+  sphericalToLightPos,
+  type Vec3,
 } from '../utils/phongMath';
+
+function Vec3EditorRow({
+  label,
+  dotColor,
+  value,
+  onChange,
+}: {
+  label: string;
+  dotColor?: string;
+  value: Vec3;
+  onChange: (next: Vec3) => void;
+}) {
+  const handleAxis = (axis: 'x' | 'y' | 'z', raw: string) => {
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return;
+    onChange({ ...value, [axis]: parsed });
+  };
+
+  return (
+    <div className="vec-input-row">
+      <span className="vec-input-label">
+        {dotColor && <i className="vec-dot" style={{ background: dotColor }} />}
+        {label}
+      </span>
+      <div className="vec-input-triple">
+        {(['x', 'y', 'z'] as const).map((axis) => (
+          <label key={axis} className="vec-axis-box">
+            <span>{axis.toUpperCase()}</span>
+            <input
+              type="number"
+              step="0.5"
+              value={value[axis]}
+              aria-label={`${label} ${axis.toUpperCase()}`}
+              onChange={(e) => handleAxis(axis, e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function GraphicsDemoPanel() {
   const { timeOfDay, setTimeOfDay } = useAppStore();
@@ -14,28 +58,36 @@ export function GraphicsDemoPanel() {
     setPanelOpen,
     updateGraphics,
     updateTransform,
+    updateManualPoint,
     resetTransform,
     resetAll,
   } = useGraphicsStore();
   const lightLabel = timeOfDay === 'night' ? 'Bulan' : 'Matahari';
+  const mp = graphics.manualPoint ?? DEFAULT_MANUAL_POINT;
 
   const calc = useMemo(
     () =>
       computeSinglePointIllumination({
+        point: mp.point,
+        normal: mp.normal,
+        lightPos: mp.lightPos,
+        viewPos: mp.viewPos,
+        materialHex: mp.materialHex,
         ambientIntensity: graphics.ambientIntensity,
         diffuseIntensity: graphics.diffuseIntensity,
         specularIntensity: graphics.specularIntensity,
         shininess: graphics.shininess,
-        lightAzimuthDeg: graphics.lightAzimuth,
-        lightElevationDeg: graphics.lightElevation,
       }),
     [
+      mp.point,
+      mp.normal,
+      mp.lightPos,
+      mp.viewPos,
+      mp.materialHex,
       graphics.ambientIntensity,
       graphics.diffuseIntensity,
       graphics.specularIntensity,
       graphics.shininess,
-      graphics.lightAzimuth,
-      graphics.lightElevation,
     ],
   );
 
@@ -44,9 +96,33 @@ export function GraphicsDemoPanel() {
     updateGraphics({
       phongModeEnabled: true,
       showLightGizmo: true,
-      ...MANUAL_TEST_PRESET,
+      showPhongPointHelper: true,
+      ambientIntensity: MANUAL_TEST_PRESET.ambientIntensity,
+      diffuseIntensity: MANUAL_TEST_PRESET.diffuseIntensity,
+      specularIntensity: MANUAL_TEST_PRESET.specularIntensity,
+      shininess: MANUAL_TEST_PRESET.shininess,
+      lightAzimuth: MANUAL_TEST_PRESET.lightAzimuth,
+      lightElevation: MANUAL_TEST_PRESET.lightElevation,
+      manualPoint: {
+        point: { ...DEFAULT_MANUAL_POINT.point },
+        normal: { ...DEFAULT_MANUAL_POINT.normal },
+        lightPos: { ...DEFAULT_MANUAL_POINT.lightPos },
+        viewPos: { ...DEFAULT_MANUAL_POINT.viewPos },
+        materialHex: DEFAULT_MANUAL_POINT.materialHex,
+      },
     });
   };
+
+  const isManualMatched =
+    calc.hexBlinn === '#54CC5B' && calc.hexPhong === '#38B03F';
+
+  const hsrHintText = !graphics.showZBufferHelper
+    ? 'Centang "Objek Uji" di atas agar cincin & mangkuk uji muncul di layar 3D.'
+    : !graphics.depthTestEnabled
+      ? 'Depth Test MATI: cincin belakang kini menembus cincin depan.'
+      : graphics.backFaceCullingEnabled
+        ? 'Back-Face Culling AKTIF: sisi dalam mangkuk hijau disembunyikan GPU agar hemat render.'
+        : 'Back-Face Culling MATI: sisi dalam mangkuk hijau kini ikut tergambar (2 sisi).';
 
   useEffect(() => {
     if (!graphics.panelOpen) return;
@@ -230,6 +306,7 @@ export function GraphicsDemoPanel() {
             onChange={(e) => updateGraphics({ showZBufferHelper: e.target.checked })}
           />
         </label>
+        <p className="panel-hint-box">{hsrHintText}</p>
       </section>
 
       {/* 4. Pencahayaan Blinn-Phong */}
@@ -332,7 +409,16 @@ export function GraphicsDemoPanel() {
             max={360}
             step={5}
             value={graphics.lightAzimuth}
-            onChange={(e) => updateGraphics({ lightAzimuth: Number(e.target.value) })}
+            onChange={(e) => {
+              const az = Number(e.target.value);
+              updateGraphics({
+                lightAzimuth: az,
+                manualPoint: {
+                  ...mp,
+                  lightPos: sphericalToLightPos(mp.point, az, graphics.lightElevation),
+                },
+              });
+            }}
           />
         </label>
 
@@ -347,42 +433,119 @@ export function GraphicsDemoPanel() {
             max={85}
             step={1}
             value={Math.round(graphics.lightElevation)}
-            onChange={(e) => updateGraphics({ lightElevation: Number(e.target.value) })}
+            onChange={(e) => {
+              const el = Number(e.target.value);
+              updateGraphics({
+                lightElevation: el,
+                manualPoint: {
+                  ...mp,
+                  lightPos: sphericalToLightPos(mp.point, graphics.lightAzimuth, el),
+                },
+              });
+            }}
           />
         </label>
 
-        {/* 5. Verifikasi Live Perhitungan 1 Titik Permukaan (Cocok dengan Perhitungan Manual) */}
+        {/* 5. Verifikasi Live Perhitungan 1 Titik Permukaan (Bebas Diubah + Preset Laporan) */}
         <div className="phong-calc-card" aria-label="Verifikasi perhitungan pencahayaan 1 titik">
           <div className="phong-calc-head">
-            <span>Uji 1 Titik Daun P=(0,1,0)</span>
+            <span>Uji Manual 1 Titik (Bebas Ubah)</span>
             <button
               type="button"
               className="phong-preset-btn"
               onClick={applyManualVerificationPreset}
             >
-              Set Uji Manual
+              Preset Laporan
             </button>
           </div>
 
+          <label
+            className="toggle-row"
+            htmlFor="toggle-phong-vectors"
+            style={{ minHeight: 30, fontSize: '0.78rem' }}
+          >
+            <span>Tampilkan Panah Vektor 3D</span>
+            <input
+              id="toggle-phong-vectors"
+              type="checkbox"
+              checked={Boolean(graphics.showPhongPointHelper ?? false)}
+              onChange={(e) => updateGraphics({ showPhongPointHelper: e.target.checked })}
+            />
+          </label>
+
+          {/* Input Koordinat & Warna Material Bebas Diubah */}
+          <div className="vec-editor-group">
+            <Vec3EditorRow
+              label="Titik P"
+              value={mp.point}
+              onChange={(next) => updateManualPoint({ point: next })}
+            />
+            <Vec3EditorRow
+              label="Normal N"
+              dotColor="#16a34a"
+              value={mp.normal}
+              onChange={(next) => updateManualPoint({ normal: next })}
+            />
+            <Vec3EditorRow
+              label="Cahaya L"
+              dotColor="#eab308"
+              value={mp.lightPos}
+              onChange={(next) => updateManualPoint({ lightPos: next }, true)}
+            />
+            <Vec3EditorRow
+              label="Kamera V"
+              dotColor="#0284c7"
+              value={mp.viewPos}
+              onChange={(next) => updateManualPoint({ viewPos: next })}
+            />
+            <label className="vec-color-row" htmlFor="manual-material-color">
+              <span>Warna Material (ka/kd)</span>
+              <span className="vec-color-picker-wrap">
+                <input
+                  id="manual-material-color"
+                  type="color"
+                  value={mp.materialHex}
+                  onChange={(e) => updateManualPoint({ materialHex: e.target.value })}
+                />
+                <code>{mp.materialHex.toUpperCase()}</code>
+              </span>
+            </label>
+          </div>
+
+          {isManualMatched ? (
+            <div className="phong-match-pill">✓ Cocok 100% dengan hitungan manual laporan</div>
+          ) : (
+            <p className="phong-micro-tip">
+              Mode bebas aktif: ubah angka P, N, L, V, atau warna di atas, lalu klik{' '}
+              <strong>Preset Laporan</strong> untuk kembali ke soal laporan.
+            </p>
+          )}
+
           <div className="phong-vec-grid">
-            <span>
-              <strong>N</strong> {formatVec3(calc.N)}
+            <span className="phong-vec-row">
+              <i className="vec-dot" style={{ background: '#16a34a' }} />
+              <strong>N</strong> <small>Normal</small>
+              <em>{formatVec3(calc.N)}</em>
             </span>
-            <span>
-              <strong>L</strong> {formatVec3(calc.L)}
+            <span className="phong-vec-row">
+              <i className="vec-dot" style={{ background: '#eab308' }} />
+              <strong>L</strong> <small>Cahaya</small>
+              <em>{formatVec3(calc.L)}</em>
             </span>
-            <span>
-              <strong>V</strong> {formatVec3(calc.V)}
+            <span className="phong-vec-row">
+              <i className="vec-dot" style={{ background: '#0284c7' }} />
+              <strong>V</strong> <small>Kamera</small>
+              <em>{formatVec3(calc.V)}</em>
             </span>
-            <span>
-              <strong>H</strong> {formatVec3(calc.H)}
+            <span className="phong-vec-row">
+              <i className="vec-dot" style={{ background: '#8b5cf6' }} />
+              <strong>H</strong> <small>Half-Vec</small>
+              <em>{formatVec3(calc.H)}</em>
             </span>
-            <span>
-              <strong>R</strong> {formatVec3(calc.R)}
-            </span>
-            <span>
-              <strong>N·L</strong> {calc.nDotL.toFixed(2)} · <strong>N·H</strong>{' '}
-              {calc.nDotH.toFixed(2)}
+            <span className="phong-vec-row">
+              <i className="vec-dot" style={{ background: '#ea580c' }} />
+              <strong>R</strong> <small>Pantulan</small>
+              <em>{formatVec3(calc.R)}</em>
             </span>
           </div>
 

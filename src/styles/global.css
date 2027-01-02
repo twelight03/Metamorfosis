@@ -680,7 +680,22 @@ select:focus-visible {
   font-weight: 700;
 }
 
-/* Verifikator Perhitungan 1 Titik Phong / Blinn-Phong di Panel */
+/* Panduan Singkat & Verifikator 1 Titik Phong / Blinn-Phong di Panel */
+.panel-hint-box {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+[data-scene-tone="night"] .panel-hint-box {
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .phong-calc-card {
   margin-top: 4px;
   padding: 11px 12px;
@@ -701,7 +716,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--ink-primary);
 }
@@ -712,9 +727,9 @@ select:focus-visible {
   background: var(--color-secondary);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.71rem;
   font-weight: 700;
-  padding: 5px 8px;
+  padding: 5px 9px;
   white-space: nowrap;
 }
 
@@ -722,19 +737,182 @@ select:focus-visible {
   filter: brightness(1.08);
 }
 
+.phong-match-pill {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(21, 128, 61, 0.16);
+  color: #15803d;
+  font-size: 0.71rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+[data-scene-tone="night"] .phong-match-pill {
+  background: rgba(134, 239, 172, 0.18);
+  color: #86efac;
+}
+
+.phong-micro-tip {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
 .phong-vec-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 0.73rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
-  line-height: 1.4;
 }
 
-.phong-vec-grid strong {
+.phong-vec-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phong-vec-row strong {
   color: var(--ink-primary);
   font-weight: 800;
+  width: 14px;
+}
+
+.phong-vec-row small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.phong-vec-row em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.vec-dot {
+  width: 9px;
+  height: 9px;
+  min-width: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* Input Koordinat Bebas (P, N, L, V, Warna) di Kartu Uji Manual */
+.vec-editor-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--glass-border-subtle);
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+
+.vec-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vec-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.vec-input-triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.vec-axis-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: var(--chip-bg);
+  border: 1px solid var(--glass-border-subtle);
+}
+
+.vec-axis-box span {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  opacity: 0.8;
+}
+
+.vec-axis-box input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0;
+  outline: none;
+}
+
+.vec-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2px;
+}
+
+.vec-color-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: var(--chip-bg);
+  border: 1px solid var(--glass-border-subtle);
+}
+
+.vec-color-picker-wrap input[type="color"] {
+  width: 22px;
+  height: 18px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vec-color-picker-wrap code {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+/* Lencana Huruf Vektor 3D (N, L, V, R) di Kanvas */
+.vec-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
+  pointer-events: none;
 }
 
 .phong-result-list {

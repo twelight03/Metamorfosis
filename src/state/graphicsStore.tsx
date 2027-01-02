@@ -1,4 +1,9 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  DEFAULT_MANUAL_POINT,
+  lightPosToSpherical,
+  type ManualPointConfig,
+} from '../utils/phongMath';
 
 export type ProjectionMode = 'perspective' | 'orthographic';
 
@@ -22,12 +27,14 @@ export interface GraphicsState {
   showZBufferHelper: boolean;
   phongModeEnabled: boolean;
   showLightGizmo: boolean;
+  showPhongPointHelper: boolean;
   ambientIntensity: number;
   diffuseIntensity: number;
   specularIntensity: number;
   shininess: number;
   lightAzimuth: number;
   lightElevation: number;
+  manualPoint: ManualPointConfig;
 }
 
 const DEFAULT_TRANSFORM: TransformState = {
@@ -50,12 +57,20 @@ const DEFAULT_GRAPHICS: GraphicsState = {
   showZBufferHelper: false,
   phongModeEnabled: false,
   showLightGizmo: false,
+  showPhongPointHelper: false,
   ambientIntensity: 0.45,
   diffuseIntensity: 1.25,
   specularIntensity: 0.8,
   shininess: 32,
   lightAzimuth: 45,
   lightElevation: 48,
+  manualPoint: {
+    point: { ...DEFAULT_MANUAL_POINT.point },
+    normal: { ...DEFAULT_MANUAL_POINT.normal },
+    lightPos: { ...DEFAULT_MANUAL_POINT.lightPos },
+    viewPos: { ...DEFAULT_MANUAL_POINT.viewPos },
+    materialHex: DEFAULT_MANUAL_POINT.materialHex,
+  },
 };
 
 interface GraphicsContextValue {
@@ -64,6 +79,7 @@ interface GraphicsContextValue {
   togglePanel: () => void;
   updateGraphics: (patch: Partial<GraphicsState>) => void;
   updateTransform: (patch: Partial<TransformState>) => void;
+  updateManualPoint: (patch: Partial<ManualPointConfig>, syncLight?: boolean) => void;
   resetTransform: () => void;
   resetAll: () => void;
 }
@@ -88,12 +104,37 @@ export function GraphicsProvider({ children }: { children: ReactNode }) {
       transform: { ...prev.transform, ...patch },
     }));
 
+  const updateManualPoint = (patch: Partial<ManualPointConfig>, syncLight = false) =>
+    setGraphics((prev) => {
+      const nextMp: ManualPointConfig = {
+        ...prev.manualPoint,
+        ...patch,
+      };
+      if (syncLight) {
+        const sph = lightPosToSpherical(nextMp.point, nextMp.lightPos);
+        return {
+          ...prev,
+          manualPoint: nextMp,
+          lightAzimuth: sph.azimuth,
+          lightElevation: sph.elevation,
+        };
+      }
+      return { ...prev, manualPoint: nextMp };
+    });
+
   const resetTransform = () =>
     setGraphics((prev) => ({ ...prev, transform: { ...DEFAULT_TRANSFORM } }));
 
   const resetAll = () =>
     setGraphics((prev) => ({
       ...DEFAULT_GRAPHICS,
+      manualPoint: {
+        point: { ...DEFAULT_MANUAL_POINT.point },
+        normal: { ...DEFAULT_MANUAL_POINT.normal },
+        lightPos: { ...DEFAULT_MANUAL_POINT.lightPos },
+        viewPos: { ...DEFAULT_MANUAL_POINT.viewPos },
+        materialHex: DEFAULT_MANUAL_POINT.materialHex,
+      },
       panelOpen: prev.panelOpen,
     }));
 
@@ -105,6 +146,7 @@ export function GraphicsProvider({ children }: { children: ReactNode }) {
         togglePanel,
         updateGraphics,
         updateTransform,
+        updateManualPoint,
         resetTransform,
         resetAll,
       }}
