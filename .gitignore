@@ -16,11 +16,13 @@ references/
 *.secret
 secrets/
 
-# Platform, editor & OS files
+# Platform, editor, media exports & OS files
 .vercel/
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 *.log
+*.mp4
+*.webm
 npm-debug.log*
